@@ -1,4 +1,4 @@
-# hescheckd — Hashtag Saturation Checker (PRD v0.1)
+# hescheckd — Hashtag Saturation Checker (PRD v0.2)
 
 Status: draft, ground truth for scope decisions. Last updated 2026-12-07.
 Evidence labels: **[T]** = tested from a cloud container on 2026-12-07, **[C]** = claim from docs/blogs, untested, **[A]** = assumption to validate.
@@ -23,38 +23,50 @@ Before building a campaign around a hashtag, marketers (here: Indonesian UMKM / 
 - If it is later offered to paying clients, the legal basis of any scraped source must be re-reviewed (§9) before launch. This is a gating decision, not a detail.
 - Volume target: ≤ 50 checks/day (the light design is valid up to roughly this; 500/day needs re-design).
 
-## 5. Verdict model
-Signals per source (each optional; missing ≠ zero):
+## 5. Verdict model (v0.2, from the 5-tag calibration set)
+Evidence is collected per platform, then aggregated. Every count is reported as a lower bound ("at least N") because tag and search pages are incomplete.
 
-| Signal | Meaning |
+Per-source signals:
+
+| Signal | Definition |
 |---|---|
-| Volume | uses in last 7d (exact where the source gives it, else sample-based estimate) |
-| Velocity | this week vs previous week |
-| Author spread | distinct authors / posts in a ~40-post sample; low = owned by few accounts |
-| Owner flag | one account or brand dominates top posts |
-| Search collision (Trends, optional) | people already search the phrase |
+| Tag presence filter | Count only items whose caption/title carries the tag (case-insensitive, variants merged). TikTok tag pages were 6% to 12% tagged items; YouTube lists items with the tag only in the description. |
+| Volume | tagged items in view, distinct accounts, and (where exposed) a bucket label, which is a hint only |
+| Recency | tagged items in last 7d / 30d / older; an event tag with a year suffix and nothing in 30d is "ended", not fresh |
+| Owner | brand detected from: top poster, verified/brand-like handle, "Paid partnership", @mentions of a brand in captions, brand/event names and co-tags. The owner may never post the tag themselves |
+| Concentration | top account share of posts and of likes; agencies and talent can carry most engagement even with many accounts |
+| Meaning collision | the tag is a generic phrase, slogan or song title; unrelated items in results |
+| Outliers | high-engagement items whose captions lack topic words are flagged and excluded from engagement totals |
 
-Verdict rules (thresholds are **uncalibrated guesses** until §8 calibration):
-- **Claimable**: low volume AND no owner AND no collision, from ≥ 2 healthy sources.
-- **Rideable**: mid volume AND positive velocity.
-- **Saturated**: high flat volume, or dominated by few authors.
-- **Unknown**: fewer than 2 healthy sources, or any source whose result is ambiguous. Always show which sources were healthy.
+Verdicts (thresholds uncalibrated until the labeled set is large enough):
+- **Claimable**: at least 2 healthy sources including TikTok or Instagram, few or no tagged items, no owner, no collision.
+- **Owned, low traction**: one brand or few official accounts, low engagement (example: LUMAsukangin).
+- **Owned, event ended**: brand/event tag with a time-bound burst and no recent use (example: FootLockerDay26).
+- **Owned and active / Saturated**: brand-owned and many third parties, or recent high engagement (example: abcdulugasih).
+- **Owned via partners**: brand slogan spread through partners and events, low direct use (examples: jadiinmaumu, LanjutTerus).
+- **Rideable**: mid volume with rising recency and no single owner.
+- **Unknown**: fewer than 2 healthy sources or no TikTok/Instagram evidence. Zero results on free sources is never evidence of Claimable (it was zero for all five owned tags).
 
-Rule: a source returning zero results counts as evidence only if its canary passed in the last 6h.
+## 6. Data sources and collection architecture
+Tested facts (see `docs/calibration.md`):
 
-## 6. Data sources (tested facts)
-
-| Source | Access | Status |
+| Source | Server-side plain HTTP | In the user's own browser |
 |---|---|---|
-| Mastodon `/api/v1/tags/{tag}` and tag timeline | plain HTTP, no login; 7-day daily uses/accounts | **[T] works**; best data, but few Indonesian users |
-| Bluesky `api.bsky.app` searchPosts | plain HTTP, no login (`public.api.bsky.app` gave 403) | **[T] works**; sample only |
-| YouTube `/hashtag/{tag}` page | plain HTTP, ~90 video IDs in embedded JSON, no total count | **[T] partial**; parser needed |
-| Google Trends (pytrends) | 429 from datacenter IP | **[T] blocked here**; retest from home IP or use alpha API |
-| Instagram | `instaloader` anon → 404; popular page has no counts | **[T] needs login**; official API: 30 tags/7d/account **[C]** |
-| X | `twscrape` needs accounts; web search redirects to login | **[T] needs login**; official count API is paid **[C]** |
-| TikTok | Creative Center "no permission"; web tag page captcha; yt-dlp fails | **[T] blocked**; only paid third-party providers **[C]** |
+| Mastodon tag API | works, 7-day counts | n/a |
+| Bluesky searchPosts (`api.bsky.app`) | works, sample only | n/a |
+| YouTube hashtag page (`hl=en&gl=ID`) | works; needs tag-presence filter; bucket label unreliable | works |
+| TikTok tag page | captcha shell, no data | works when signed in; ~100 items per scroll; search results mix unrelated items |
+| Instagram | login required, 429 | login required unless signed in |
+| Google Trends | 429 from datacenter IP | untested |
 
-Consequence: v1 ships with Mastodon, Bluesky, YouTube working. IG/X/TikTok are adapter slots reporting `unavailable` until a licensed provider or throwaway-account session is chosen. This is the largest product risk: the platforms that matter most for Indonesia are the ones without free access.
+Target experience: user enters a tag and gets one aggregated verdict with evidence in seconds. This needs a **hybrid** design:
+
+1. **Server (light):** SQLite cache, scoring, YouTube, Mastodon and Bluesky adapters, health canary. Answers instantly from cache.
+2. **Collector in the user's own browser** (extension or local helper): opens the TikTok and Instagram tag pages in the user's already signed-in session, at human pace (a few page loads, short scroll), extracts the visible items, and sends only structured fields to the server. No credentials leave the browser. This is how the calibration data was collected.
+3. **Licensed provider (optional)** for TikTok/Instagram/X if the tool is offered to clients.
+
+Latency target: cached under 100 ms; fresh check about 20 to 40 s with the browser collector, under 5 s for server-only sources.
+Rules: read-only, no captcha or login-wall bypass, no IP rotation; stop and mark the source degraded on a block; respect the user's own account limits (a TikTok screen-time dialog stopped one run and must not be bypassed).
 
 ## 7. LLM-assisted alternative suggestions
 Purpose: when verdict is Saturated, propose variants and similar tags.
@@ -90,6 +102,7 @@ One Python process (httpx, SQLite). Adapter per source, config-driven (URL templ
 6. M5 Platform adapters for IG/X/TikTok per decision on provider.
 
 ## 12. Open decisions (need owner input)
+0. Collector for TikTok/Instagram: browser extension, local helper, or licensed provider (see section 6)?
 1. Internal tool only, or sold to clients? (gates legal posture and source choice)
 2. Paid/licensed provider for TikTok/IG/X, throwaway accounts, or ship without them?
 3. Where it runs: home machine/server vs cloud VPS.
