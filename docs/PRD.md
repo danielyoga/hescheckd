@@ -68,6 +68,12 @@ Target experience: user enters a tag and gets one aggregated verdict with eviden
 Latency target: cached under 100 ms; fresh check about 20 to 40 s with the browser collector, under 5 s for server-only sources.
 Rules: read-only, no captcha or login-wall bypass, no IP rotation; stop and mark the source degraded on a block; respect the user's own account limits (a TikTok screen-time dialog stopped one run and must not be bypassed).
 
+### 6a. Source weighting for Indonesia
+Mastodon and Bluesky have very low Indonesian usage: all five calibration tags returned 0 (Mastodon) or a few old posts (Bluesky) while TikTok showed active campaigns. Decision:
+- Mastodon and Bluesky are **health/canary sources only**, with zero weight in verdicts. They may add an optional "global usage" note.
+- Verdict weight comes from sources with Indonesian audience: YouTube (server-side), TikTok, Instagram, X (collector, session-token adapter or provider), plus Google News RSS for phrase/brand collision (untested).
+- Consequence: v1 cannot be free and fully server-side for Indonesian campaigns; the TikTok/Instagram collection route (section 6, open decision 0) is the main product decision.
+
 ## 7. LLM-assisted alternative suggestions
 Purpose: when verdict is Saturated, propose variants and similar tags.
 
