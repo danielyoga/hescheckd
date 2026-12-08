@@ -1,0 +1,2 @@
+[console_scripts]
+hescheckd = hescheckd.cli:main

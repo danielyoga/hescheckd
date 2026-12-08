@@ -71,6 +71,7 @@ Rules: read-only, no captcha or login-wall bypass, no IP rotation; stop and mark
 ### 6a. Source weighting for Indonesia
 Mastodon and Bluesky have very low Indonesian usage: all five calibration tags returned 0 (Mastodon) or a few old posts (Bluesky) while TikTok showed active campaigns. Decision:
 - Mastodon and Bluesky are **health/canary sources only**, with zero weight in verdicts. They may add an optional "global usage" note.
+- Google News RSS works over plain HTTP (200, tested 2026-12-07) but its feed terms say personal, non-commercial use: fine internally, a licensing question before selling the product.
 - Verdict weight comes from sources with Indonesian audience: YouTube (server-side), TikTok, Instagram, X (collector, session-token adapter or provider), plus Google News RSS for phrase/brand collision (untested).
 - Consequence: v1 cannot be free and fully server-side for Indonesian campaigns; the TikTok/Instagram collection route (section 6, open decision 0) is the main product decision.
 
@@ -114,3 +115,6 @@ One Python process (httpx, SQLite). Adapter per source, config-driven (URL templ
 3. Where it runs: home machine/server vs cloud VPS.
 4. LLM: local small model vs hosted API vs deterministic variants only.
 5. Who maintains endpoint configs and owns the alert channel.
+
+## 13. Implementation status (2026-12-08)
+Server core, scoring, YouTube/news/canary adapters, collector ingest and Graph API adapter are in `src/hescheckd` (see README for tested vs untested). The browser collector, session-token adapters and a paid provider are not built.

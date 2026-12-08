@@ -1,0 +1,17 @@
+[
+ {"tag":"jadiinmaumu","platform":"tiktok","status":"ok","bucket_text":"not shown","items_viewed":102,"tagged_items":6,
+  "top_accounts":[{"handle":"NCFS","tagged_items":4,"looks_like_brand":true,"evidence":"event/organizer account"}],
+  "other_accounts_using_tag":2,"likes_max":"not shown","likes_median":"not shown",
+  "recency":{"last_7d":"not shown","last_30d":"not shown","older":"not shown"},
+  "co_tags":["gamesforall","ncfs","wondr"],"meaning_collision":"yes: slogan and song/lyric videos"},
+ {"tag":"jadiinmaumu","platform":"youtube","status":"ok","bucket_text":"147 videos • 24 channels","items_viewed":16,"tagged_items":3,
+  "top_accounts":[{"handle":"Dap's JweSfe","tagged_items":2,"looks_like_brand":false}],
+  "other_accounts_using_tag":2,"recency":{"last_7d":0,"last_30d":0,"older":3},"meaning_collision":"partial: slogan and song title"},
+ {"tag":"jadiinmaumu","platform":"instagram","status":"login required","items_viewed":0,"tagged_items":0,"top_accounts":[],"meaning_collision":"not checked"},
+ {"tag":"FootLockerDay26","platform":"tiktok","status":"ok","items_viewed":33,"tagged_items":33,
+  "top_accounts":[{"handle":"Bentuk Management","tagged_items":4,"looks_like_brand":false,"evidence":"talent agency"}],
+  "owner_signals":["captions mention @footlockerid and @adidasindonesia"],
+  "other_accounts_using_tag":25,"recency":{"last_7d":0,"last_30d":0,"older":33},"meaning_collision":"none"},
+ {"tag":"FootLockerDay26","platform":"youtube","status":"empty","items_viewed":0,"tagged_items":0,"top_accounts":[],
+  "recency":{"last_7d":0,"last_30d":0,"older":0},"meaning_collision":"none seen"}
+]

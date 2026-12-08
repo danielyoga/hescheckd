@@ -1,0 +1,81 @@
+"""Verdict rules from docs/PRD.md section 5.
+
+Thresholds are calibrated on only 5 labeled tags (docs/calibration.md) and are
+therefore guesses; tests/test_scoring.py pins current behaviour, not truth.
+"""
+from __future__ import annotations
+from .models import Evidence, Verdict, WEIGHTED, SOCIAL
+
+SATURATED_THIRD_PARTY = 15     # distinct non-owner accounts using the tag
+EVENT_MIN_TAGGED = 10          # tagged items before "event ended" makes sense
+
+
+def _owner(evs: list[Evidence]) -> tuple[bool, list[str]]:
+    why = []
+    for e in evs:
+        for a in e.top_accounts:
+            if a.looks_like_brand:
+                why.append(f"{e.source}: brand-like top account {a.handle}")
+        for s in e.owner_signals:
+            why.append(f"{e.source}: {s}")
+    return bool(why), why[:4]
+
+
+def score(tag: str, evidence: list[Evidence]) -> Verdict:
+    sources = {f"{e.source}:{e.origin}": e.status for e in evidence}
+    weighted = [e for e in evidence if e.source in WEIGHTED]
+    usable = [e for e in weighted if e.usable]
+    social_ok = [e for e in usable if e.source in SOCIAL]
+    collision = any(e.meaning_collision for e in usable)
+    reasons: list[str] = []
+
+    blind = [e.source for e in weighted if not e.usable]
+    if blind:
+        reasons.append("no evidence from: " + ", ".join(sorted(set(blind))))
+
+    tagged_total = sum(e.tagged_items for e in usable if e.source != "news")
+    owner, owner_why = _owner(usable)
+    reasons += owner_why
+    third = sum((e.other_accounts or 0) for e in usable if e.source != "news")
+
+    # recency: only conclude "nothing recent" if EVERY source with tagged items reports it
+    with_items = [e for e in usable if e.tagged_items and e.source != "news"]
+    if with_items and all(e.last_30d is not None for e in with_items):
+        recent: int | None = sum(e.last_30d for e in with_items)
+    else:
+        recent = None
+
+    # Unknown: without TikTok/Instagram/X we only call an owner (concentration on YouTube);
+    # we never call a tag Claimable, Saturated or Rideable from YouTube/news alone.
+    if not social_ok and not owner:
+        if tagged_total:
+            reasons.append(f"only YouTube-type evidence ({tagged_total} tagged items); "
+                           "need TikTok/Instagram/X for a verdict")
+        else:
+            reasons.append("no TikTok/Instagram/X evidence and nothing found elsewhere; "
+                           "zero results is not proof the tag is free")
+        return Verdict(tag, "Unknown", reasons, sources, collision)
+
+    if owner:
+        if third >= SATURATED_THIRD_PARTY and (recent is None or recent > 0):
+            label = "Owned and saturated"
+        elif tagged_total >= EVENT_MIN_TAGGED and recent == 0:
+            label = "Owned, event ended"
+        else:
+            label = "Owned, low traction"
+        reasons.append(f"tagged items {tagged_total}, other accounts {third}, last 30d {recent}")
+        return Verdict(tag, label, reasons, sources, collision, "medium" if len(social_ok) else "low")
+
+    if tagged_total >= 30 or third >= SATURATED_THIRD_PARTY:
+        reasons.append(f"many tagged items ({tagged_total}) from many accounts ({third}), no clear owner")
+        return Verdict(tag, "Saturated", reasons, sources, collision, "medium")
+
+    if tagged_total == 0 and social_ok and len(usable) >= 2:
+        if collision:
+            reasons.append("tag is a generic phrase/slogan; low use but high collision risk")
+            return Verdict(tag, "Rideable", reasons, sources, collision, "low")
+        reasons.append("no tagged items and no owner on at least 2 healthy sources incl. a social platform")
+        return Verdict(tag, "Claimable", reasons, sources, collision, "medium")
+
+    reasons.append(f"some use ({tagged_total} tagged items), no clear owner")
+    return Verdict(tag, "Rideable", reasons, sources, collision, "low")
