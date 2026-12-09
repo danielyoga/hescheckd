@@ -59,6 +59,11 @@ def main(argv=None):
     sg.add_argument("--verify", type=int, default=0, metavar="N", help="check the top N candidates with live sources")
     sg.add_argument("--export", metavar="FILE", help="write candidates as a list for the browser collector")
     sg.add_argument("--db", default="hescheckd.db")
+    co = sub.add_parser("collect", help="read TikTok tag pages in YOUR dedicated browser profile")
+    co.add_argument("tags", nargs="*"); co.add_argument("--from", dest="from_file", help="candidates JSON from `suggest --export`")
+    co.add_argument("--profile", required=True, help="dedicated Chrome profile dir (not your personal profile)")
+    co.add_argument("--chromium", default=None); co.add_argument("--headless", action="store_true")
+    co.add_argument("--db", default="hescheckd.db"); co.add_argument("--out", help="also write the JSON here")
     sub.add_parser("canary", help="check that the pipeline works")
     h = sub.add_parser("health", help="show source health"); h.add_argument("--db", default="hescheckd.db")
     r = sub.add_parser("run-scheduled", help="canaries + alerts + watchlist refresh (run from cron)")
@@ -71,6 +76,19 @@ def main(argv=None):
         from .scheduler import load_config, run_scheduled
         s = asyncio.run(run_scheduled(load_config(a.config)))
         print(json.dumps(s, ensure_ascii=False, indent=1)); return 0
+    if a.cmd == "collect":
+        from .collector.tiktok import collect
+        tags = list(a.tags)
+        if a.from_file:
+            tags += [c["tag"] for c in json.load(open(a.from_file))]
+        evs = collect(tags, a.profile, a.chromium, a.headless)
+        db = cache.connect(a.db)
+        for e in evs:
+            cache.put(db, e)
+            print(f"#{e.tag}: tiktok={e.status} tagged={e.tagged_items}/{e.items_viewed} {e.notes}")
+        if a.out:
+            json.dump([e.to_dict() for e in evs], open(a.out, "w"), ensure_ascii=False, indent=1)
+        return 0
     if a.cmd == "suggest":
         cands = generate(a.tag, brand=a.brand, limit=a.limit)
         if a.export:

@@ -1,0 +1,260 @@
+[
+ {
+  "tag": "jadiinmaumu",
+  "platform": "tiktok",
+  "status": "ok",
+  "bucket_text": "not shown",
+  "items_viewed": 102,
+  "tagged_items": 6,
+  "top_accounts": [
+   {
+    "handle": "NCFS",
+    "tagged_items": 4,
+    "looks_like_brand": true,
+    "evidence": "event/organizer account"
+   }
+  ],
+  "other_accounts_using_tag": 2,
+  "likes_max": "not shown",
+  "likes_median": "not shown",
+  "recency": {
+   "last_7d": "not shown",
+   "last_30d": "not shown",
+   "older": "not shown"
+  },
+  "co_tags": [
+   "gamesforall",
+   "ncfs",
+   "wondr"
+  ],
+  "meaning_collision": "yes: slogan and song/lyric videos"
+ },
+ {
+  "tag": "jadiinmaumu",
+  "platform": "youtube",
+  "status": "ok",
+  "bucket_text": "147 videos • 24 channels",
+  "items_viewed": 16,
+  "tagged_items": 3,
+  "top_accounts": [
+   {
+    "handle": "Dap's JweSfe",
+    "tagged_items": 2,
+    "looks_like_brand": false
+   }
+  ],
+  "other_accounts_using_tag": 2,
+  "recency": {
+   "last_7d": 0,
+   "last_30d": 0,
+   "older": 3
+  },
+  "meaning_collision": "partial: slogan and song title"
+ },
+ {
+  "tag": "jadiinmaumu",
+  "platform": "instagram",
+  "status": "login required",
+  "items_viewed": 0,
+  "tagged_items": 0,
+  "top_accounts": [],
+  "meaning_collision": "not checked"
+ },
+ {
+  "tag": "FootLockerDay26",
+  "platform": "tiktok",
+  "status": "ok",
+  "items_viewed": 33,
+  "tagged_items": 33,
+  "top_accounts": [
+   {
+    "handle": "Bentuk Management",
+    "tagged_items": 4,
+    "looks_like_brand": false,
+    "evidence": "talent agency"
+   }
+  ],
+  "owner_signals": [
+   "captions mention @footlockerid and @adidasindonesia"
+  ],
+  "other_accounts_using_tag": 25,
+  "recency": {
+   "last_7d": 0,
+   "last_30d": 0,
+   "older": 33
+  },
+  "meaning_collision": "none"
+ },
+ {
+  "tag": "FootLockerDay26",
+  "platform": "youtube",
+  "status": "empty",
+  "items_viewed": 0,
+  "tagged_items": 0,
+  "top_accounts": [],
+  "recency": {
+   "last_7d": 0,
+   "last_30d": 0,
+   "older": 0
+  },
+  "meaning_collision": "none seen"
+ },
+ {
+  "tag": "abcdulugasih",
+  "platform": "tiktok",
+  "status": "ok",
+  "items_viewed": 100,
+  "tagged_items": 45,
+  "top_accounts": [
+   {
+    "handle": "kopiabc.id",
+    "tagged_items": 8,
+    "looks_like_brand": true,
+    "evidence": "brand posts 60-74K likes; @mentioned by others"
+   }
+  ],
+  "other_accounts_using_tag": 35,
+  "recency": {
+   "last_7d": 20,
+   "last_30d": 30,
+   "older": "not shown"
+  },
+  "meaning_collision": "partial: ABC is generic"
+ },
+ {
+  "tag": "abcdulugasih",
+  "platform": "youtube",
+  "status": "ok",
+  "items_viewed": 14,
+  "tagged_items": 14,
+  "top_accounts": [
+   {
+    "handle": "Kopi ABC",
+    "tagged_items": 13,
+    "looks_like_brand": true,
+    "evidence": "13 of 14"
+   }
+  ],
+  "other_accounts_using_tag": 1,
+  "recency": {
+   "last_7d": 0,
+   "last_30d": 13,
+   "older": "not shown"
+  },
+  "meaning_collision": "none"
+ },
+ {
+  "tag": "LanjutTerus",
+  "platform": "tiktok",
+  "status": "ok",
+  "items_viewed": 59,
+  "tagged_items": 7,
+  "top_accounts": [
+   {
+    "handle": "RexonaID",
+    "tagged_items": 2,
+    "looks_like_brand": true,
+    "evidence": "verified brand"
+   }
+  ],
+  "other_accounts_using_tag": 5,
+  "recency": {
+   "last_7d": "not shown",
+   "last_30d": "not shown",
+   "older": "not shown"
+  },
+  "meaning_collision": "yes: generic phrase"
+ },
+ {
+  "tag": "LanjutTerus",
+  "platform": "youtube",
+  "status": "ok",
+  "items_viewed": 4,
+  "tagged_items": 3,
+  "top_accounts": [
+   {
+    "handle": "Rexona Indonesia",
+    "tagged_items": 1,
+    "looks_like_brand": true,
+    "evidence": ""
+   }
+  ],
+  "other_accounts_using_tag": 2,
+  "recency": {
+   "last_7d": 0,
+   "last_30d": 0,
+   "older": "not shown"
+  },
+  "meaning_collision": "yes"
+ },
+ {
+  "tag": "LUMAsukangin",
+  "platform": "tiktok",
+  "status": "ok",
+  "items_viewed": 12,
+  "tagged_items": 0,
+  "top_accounts": [
+   {
+    "handle": "laserin.indonesia",
+    "tagged_items": 9,
+    "looks_like_brand": true,
+    "evidence": "9 of 12 results"
+   },
+   {
+    "handle": "luma.herbal",
+    "tagged_items": 3,
+    "looks_like_brand": true,
+    "evidence": ""
+   }
+  ],
+  "other_accounts_using_tag": 0,
+  "recency": {
+   "last_7d": "not shown",
+   "last_30d": "not shown",
+   "older": "not shown"
+  },
+  "meaning_collision": "none"
+ },
+ {
+  "tag": "LUMAsukangin",
+  "platform": "youtube",
+  "status": "empty",
+  "items_viewed": 0,
+  "tagged_items": 0,
+  "top_accounts": [],
+  "recency": {
+   "last_7d": 0,
+   "last_30d": 0,
+   "older": "not shown"
+  },
+  "meaning_collision": "none"
+ },
+ {
+  "tag": "kopisorebandung9x",
+  "platform": "tiktok",
+  "status": "hashtag not found",
+  "items_viewed": 0,
+  "tagged_items": 0,
+  "top_accounts": [],
+  "recency": {
+   "last_7d": "not shown",
+   "last_30d": "not shown",
+   "older": "not shown"
+  },
+  "meaning_collision": "none"
+ },
+ {
+  "tag": "kopisorebandung9x",
+  "platform": "youtube",
+  "status": "empty",
+  "items_viewed": 0,
+  "tagged_items": 0,
+  "top_accounts": [],
+  "recency": {
+   "last_7d": 0,
+   "last_30d": 0,
+   "older": "not shown"
+  },
+  "meaning_collision": "none"
+ }
+]

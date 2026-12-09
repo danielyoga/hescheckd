@@ -13,13 +13,17 @@ hescheckd canary                                  # quick pipeline check
 hescheckd suggest LanjutTerus --brand Foo --verify 3 --export cands.json   # rule-based alternatives
 hescheckd run-scheduled --config hescheckd.toml   # canaries + alerts + watchlist refresh (run from cron)
 hescheckd health                                  # per-source health state
+hescheckd collect --profile ~/.hescheckd-chrome --from cands.json   # TikTok tag pages in YOUR dedicated browser profile (pip install playwright)
 pytest
 ```
+
+Example evidence for the calibration tags: `docs/examples/calibration-evidence.json` (counts for some tags are APPROXIMATIONS written from pasted pages, not exact measurements).
 
 ## What is implemented and tested
 
 | Piece | State |
 |---|---|
+| TikTok collector (`collect`) | implemented; page classifier, parsing and scoring tested on synthetic pages and a mock page in real Chromium (39 tests total). NOT verified against live TikTok: expect to adjust `EXTRACT_JS` on the first real run. Stops on screen-time, captcha, login wall, rate limit. Use a dedicated profile, never your personal TikTok |
 | Rule-based alternative tags (`suggest`) | implemented, 5 tests; candidates are only as good as the checker (server-side verification gives mostly Unknown without TikTok/Instagram) |
 | Scheduler (`run-scheduled`), health states, alerts | implemented, 7 tests, live run OK; Telegram alert path untested live (needs your bot token); cron/systemd examples in `deploy/` |
 | Scoring and verdict rules | implemented, incl. TikTok `not_found` => Claimable (low confidence); thresholds fit only 5 calibration tags |

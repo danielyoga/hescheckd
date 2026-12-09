@@ -122,4 +122,4 @@ Still open:
 5. Who validates the labels (campaign owners) and who is the first social media manager to try it.
 
 ## 13. Implementation status (2026-12-08)
-Server core, scoring, YouTube/news/canary adapters, collector ingest and Graph API adapter are in `src/hescheckd` (see README for tested vs untested). Also built (2026-12-09): rule-based alternative tags (`suggest`), source health state machine with canaries, alert log and optional Telegram alert, and `run-scheduled` for cron. The browser collector, session-token adapters and a paid provider are not built.
+Server core, scoring, YouTube/news/canary adapters, collector ingest and Graph API adapter are in `src/hescheckd` (see README for tested vs untested). Also built (2026-12-09): rule-based alternative tags (`suggest`), source health state machine with canaries, alert log and optional Telegram alert, and `run-scheduled` for cron. TikTok browser collector built (`hescheckd collect`, dedicated Playwright profile) but unverified on live TikTok. Session-token adapters and a paid provider are not built.
