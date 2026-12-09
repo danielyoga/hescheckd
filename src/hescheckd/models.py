@@ -3,9 +3,11 @@ from __future__ import annotations
 from dataclasses import dataclass, field, asdict
 from typing import Any, Optional
 
-# Statuses an adapter can report. Anything other than "ok" and "empty" means
-# the source gave NO evidence; "empty" is only trusted when the canary passed.
-STATUSES = {"ok", "empty", "blocked", "login_required", "rate_limited",
+# Statuses an adapter can report. Anything other than "ok", "empty" and "not_found"
+# means the source gave NO evidence. "empty" is only trusted when the canary passed.
+# "not_found" = the platform itself says the tag does not exist (TikTok: "Couldn't find
+# this hashtag"); stronger than "empty", but it can also mean a banned/restricted tag.
+STATUSES = {"ok", "empty", "not_found", "blocked", "login_required", "rate_limited",
             "captcha", "unavailable", "error"}
 
 # Sources that carry an Indonesian audience and may influence a verdict.
@@ -56,7 +58,7 @@ class Evidence:
 
     @property
     def usable(self) -> bool:
-        return self.status in {"ok", "empty"}
+        return self.status in {"ok", "empty", "not_found"}
 
 
 @dataclass

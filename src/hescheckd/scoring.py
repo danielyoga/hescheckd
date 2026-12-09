@@ -75,7 +75,15 @@ def score(tag: str, evidence: list[Evidence]) -> Verdict:
             reasons.append("tag is a generic phrase/slogan; low use but high collision risk")
             return Verdict(tag, "Rideable", reasons, sources, collision, "low")
         reasons.append("no tagged items and no owner on at least 2 healthy sources incl. a social platform")
-        return Verdict(tag, "Claimable", reasons, sources, collision, "medium")
+        covered = sorted({e.source for e in social_ok})
+        reasons.append("claimable only on: " + ", ".join(covered) + "; check the other platforms before launch")
+        if any(e.status == "not_found" for e in social_ok):
+            reasons.append("platform says the tag does not exist; this can also mean a banned or restricted tag")
+        return Verdict(tag, "Claimable", reasons, sources, collision,
+                       "medium" if len(covered) >= 2 else "low")
 
+    if tagged_total == 0:
+        reasons.append("no tagged items, but fewer than 2 healthy sources: not enough to call it claimable")
+        return Verdict(tag, "Unknown", reasons, sources, collision)
     reasons.append(f"some use ({tagged_total} tagged items), no clear owner")
     return Verdict(tag, "Rideable", reasons, sources, collision, "low")

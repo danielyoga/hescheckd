@@ -66,3 +66,9 @@ def test_youtube_owner_from_concentration_not_name():
     html = _page([v("a #abcdulugasih", "Kopi ABC") for _ in range(4)] + [v("b #abcdulugasih", "Fan")])
     ev = youtube.parse("abcdulugasih", html)
     assert ev.top_accounts[0].looks_like_brand and not ev.top_accounts[1].looks_like_brand
+
+
+def test_collector_not_found_status():
+    ev = ingest.from_collector({"tag": "kopisorebandung9x", "platform": "tiktok",
+                                "status": "hashtag not found", "tagged_items": 0})
+    assert ev.status == "not_found" and ev.usable

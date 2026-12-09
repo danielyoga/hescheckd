@@ -99,3 +99,25 @@ def test_youtube_concentration_alone_can_call_an_owner():
     evs = [Evidence(tag=t, source="youtube", tagged_items=14, other_accounts=1, last_30d=13,
                     top_accounts=[A("Kopi ABC", 13, True)])]
     assert score(t, evs).label == "Owned, low traction"
+
+
+def test_tiktok_not_found_gives_claimable_but_low_confidence_with_caveats():
+    t = "kopisorebandung9x"
+    evs = free_zero(t) + [ev(t, "tiktok", status="not_found"),
+                          Evidence(tag=t, source="youtube", status="empty")]
+    v = score(t, evs)
+    assert v.label == "Claimable" and v.confidence == "low"
+    assert any("banned or restricted" in r for r in v.reasons)
+    assert any("claimable only on: tiktok" in r for r in v.reasons)
+
+
+def test_claimable_medium_when_two_social_platforms_agree():
+    t = "madeupxyz"
+    evs = [ev(t, "tiktok", status="not_found"), ev(t, "instagram", status="empty"),
+           Evidence(tag=t, source="youtube", status="empty")]
+    assert score(t, evs).confidence == "medium"
+
+
+def test_not_found_on_tiktok_alone_is_still_unknown_without_a_second_source():
+    t = "madeupxyz"
+    assert score(t, [ev(t, "tiktok", status="not_found")]).label == "Unknown"

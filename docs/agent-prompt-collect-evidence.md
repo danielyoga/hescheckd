@@ -14,8 +14,10 @@ Tags to check (without the #): `jadiinmaumu`, `LanjutTerus`, `FootLockerDay26`, 
 
 - Read-only. Do not like, follow, comment, post, DM, or change any setting.
 - Use the browser as a normal viewer, scrolling like a person. Do not run scripts that mass-load pages, do not use proxies/VPN switching, and do not try to get around captchas, login walls, rate limits, or "unusual traffic" pages. If you hit one, stop that platform, record `blocked: <what you saw>`, and continue with the next one.
-- At most about 3 page loads per tag per platform, and about 30 seconds of scrolling each (roughly 40 to 60 items). Wait a few seconds between page loads.
+- At most about 3 page loads per tag per platform. TikTok tag pages load about 60 items without scrolling and are readable after a ~4 s wait; do not scroll unless fewer items show. Wait a few seconds between page loads.
 - Privacy: record only public post info (account handle of the poster, caption, like/view count, relative date, "Paid partnership" label). Do NOT record the signed-in user's own profile, follow list, messages, notifications, or any sidebar content. Do not collect personal details of private individuals beyond the public handle.
+- Use a separate Chrome profile or dedicated account, not the owner's personal TikTok. If a screen-time or similar dialog covers the page, stop that platform and record `blocked`; do not read around it.
+- If TikTok shows a page titled "Couldn't find this hashtag", set `status` to `not_found` (not `empty`).
 - Do not guess. If a number is not visible, write `not shown`.
 
 ## Steps per tag

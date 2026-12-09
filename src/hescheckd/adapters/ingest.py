@@ -8,7 +8,9 @@ import json
 from typing import Any
 from ..models import Evidence, Account, STATUSES
 
-_MAP = {"login required": "login_required", "rate limited": "rate_limited"}
+_MAP = {"login required": "login_required", "rate limited": "rate_limited",
+        "not found": "not_found", "hashtag not found": "not_found",
+        "couldn't find this hashtag": "not_found"}
 
 
 def _num(v):

@@ -12,6 +12,10 @@ Label values: Saturated / Owned / Fresh / Unknown. "Free sources" = Mastodon 7d 
 | 4 | LUMAsukangin | Owned, low traction (LUMA herbal drink, Laserin) | 12 items shown, all from 2 brand accounts (laserin.indonesia, luma.herbal); likes 5 to 5.7K, mostly under 100; none show the tag in caption | no results | not checked | 0 / 0 |
 | 5 | FootLockerDay26 | Owned, time-bound event tag (Foot Locker Indonesia x adidas, M Bloc Space Jakarta, 14-28 Oct 2026); event over, moderate third-party use. *provisional* | 33 event posts from 26 accounts (counted by owner from search; lower bound). Top account 4 of 33 (12%): Bentuk Management, talent/agency posts. Likes total ~127K, ~30K without one 97.4K outlier whose caption never mentions the event; median ~480. Latest post 28 Oct, 0 in last 30d. No @footlockerid post in results despite 157.7K followers. Vietnam variant #FootLockerVN | Hashtag page empty; search page has no tag use. Only brand item: Foot Locker Indonesia 'BRING HOME THE HEAT 2026' (13m views, 9 mo ago, channel 190 subs). Rest is sneaker reviews and coupon spam | login required | 0 / 0 |
 
+## Row 6 (negative example)
+| 6 | kopisorebandung9x (made-up) | Fresh on TikTok (unverified elsewhere) | TikTok shows a separate "Couldn't find this hashtag" page | not checked | not checked | n/a |
+Observed in the owner's Chrome 2026-12-09. Caveats: not_found may also appear for banned/restricted tags (to test), and it says nothing about Instagram or X. Still needed: a real unused-but-plausible tag and a known-blocked tag.
+
 ## Row 5 details
 Agent/owner view of the 33 posts: Vino (verified) 97.4K likes (tag present, event not mentioned, treat as outlier); Bentuk Management 4 posts about Asha Assuncao x adidas on 18 Oct = ~16.3K likes (over half of non-outlier likes); ashanation.official 3; R I R I 2; Amell 2; 21 accounts with 1 post each, mostly under 500 likes. Dates 14-28 Oct.
 
@@ -35,3 +39,6 @@ An earlier note here (and in chat) said #jadiinmaumu was owned by Academy of Pop
 14. A tag can be used on unrelated viral content (row 5 outlier, row 1 podcast clips). Flag items whose caption lacks any topic words before counting their engagement.
 15. Search and tag pages are incomplete (a known tagged post was missing from results), so counts are lower bounds. Report them as "at least N".
 16. YouTube search and hashtag pages differ: the search page for the tag returned only unrelated sneaker and coupon content ("Did you mean footlocker day26"). Use the hashtag page, not search.
+17. TikTok tag page loads about 60 items without scrolling and is readable after ~4 s (owner measurement), so the collector needs no scroll loop. A screen-time dialog can overlay it; use a dedicated profile.
+18. TikTok Creative Center is login-free but lists trending tags only, so it cannot test a specific tag.
+19. `not_found` (TikTok "Couldn't find this hashtag") is the first clean Claimable signal; it needs a banned-tag test and a second platform before it earns high confidence.

@@ -17,7 +17,7 @@ pytest
 
 | Piece | State |
 |---|---|
-| Scoring and verdict rules | implemented, 17 tests; thresholds fit only 5 calibration tags |
+| Scoring and verdict rules | implemented, 21 tests, incl. TikTok `not_found` => Claimable (low confidence); thresholds fit only 5 calibration tags |
 | YouTube hashtag adapter (plain HTTP) | implemented, live-tested 2026-12-07, tag-presence filter and concentration owner |
 | Google News RSS (collision/brand) | implemented, live 200; feed terms are personal/non-commercial |
 | Mastodon canary | implemented, zero weight in verdicts |

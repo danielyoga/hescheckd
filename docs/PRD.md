@@ -39,7 +39,7 @@ Per-source signals:
 | Outliers | high-engagement items whose captions lack topic words are flagged and excluded from engagement totals |
 
 Verdicts (thresholds uncalibrated until the labeled set is large enough):
-- **Claimable**: at least 2 healthy sources including TikTok or Instagram, few or no tagged items, no owner, no collision.
+- **Claimable**: at least 2 healthy sources including TikTok or Instagram, few or no tagged items, no owner, no collision. TikTok's own "Couldn't find this hashtag" page (`not_found`, observed for the made-up tag #kopisorebandung9x) is the first machine-readable positive signal. Caveats: it can also mean a banned or restricted tag (test known-blocked tags before trusting it), and it covers TikTok only. Confidence is `low` when TikTok is the only social platform checked.
 - **Owned, low traction**: one brand or few official accounts, low engagement (example: LUMAsukangin).
 - **Owned, event ended**: brand/event tag with a time-bound burst and no recent use (example: FootLockerDay26).
 - **Owned and active / Saturated**: brand-owned and many third parties, or recent high engagement (example: abcdulugasih).
@@ -65,7 +65,8 @@ Target experience: user enters a tag and gets one aggregated verdict with eviden
 2. **Collector in the user's own browser** (extension or local helper): opens the TikTok and Instagram tag pages in the user's already signed-in session, at human pace (a few page loads, short scroll), extracts the visible items, and sends only structured fields to the server. No credentials leave the browser. This is how the calibration data was collected.
 3. **Licensed provider (optional)** for TikTok/Instagram/X if the tool is offered to clients.
 
-Latency target: cached under 100 ms; fresh check about 20 to 40 s with the browser collector, under 5 s for server-only sources.
+Latency (measured by the owner in Chrome, 2026-12-09): a TikTok tag page loads about 60 items with no scrolling and is readable after a ~4 s wait, so a TikTok check is about 5 s, not 20-40 s. Cached under 100 ms; server-only sources under 5 s. Instagram and X are still login-walled; TikTok Creative Center is login-free but only lists trending tags for Indonesia, so it cannot answer "is this specific tag free?".
+Collector design rules from the browser trial: run it in a separate Chrome profile or dedicated account, never the owner's personal TikTok (a screen-time dialog appeared; its page text was still readable behind it but a collector must not read around a user's own limit). Detect TikTok's "Couldn't find this hashtag" page and report status `not_found`.
 Rules: read-only, no captcha or login-wall bypass, no IP rotation; stop and mark the source degraded on a block; respect the user's own account limits (a TikTok screen-time dialog stopped one run and must not be bypassed).
 
 ### 6a. Source weighting for Indonesia
