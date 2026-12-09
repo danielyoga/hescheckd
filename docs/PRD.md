@@ -19,7 +19,7 @@ Before building a campaign around a hashtag, marketers (here: Indonesian UMKM / 
 - Frontend beyond a CLI and one HTML page.
 
 ## 4. Users and scope
-- Primary: the owner and an internal team (assumed **[A]**). Region Indonesia, languages Indonesian + English.
+- Primary: the owner and an internal team (decided: internal only for v1). Region Indonesia, languages Indonesian + English.
 - If it is later offered to paying clients, the legal basis of any scraped source must be re-reviewed (§9) before launch. This is a gating decision, not a detail.
 - Volume target: ≤ 50 checks/day (the light design is valid up to roughly this; 500/day needs re-design).
 
@@ -109,13 +109,17 @@ One Python process (httpx, SQLite). Adapter per source, config-driven (URL templ
 5. M4 Candidate generator (deterministic), then optional LLM.
 6. M5 Platform adapters for IG/X/TikTok per decision on provider.
 
-## 12. Open decisions (need owner input)
-0. Collector for TikTok/Instagram: browser extension, local helper, or licensed provider (see section 6)?
-1. Internal tool only, or sold to clients? (gates legal posture and source choice)
-2. Paid/licensed provider for TikTok/IG/X, throwaway accounts, or ship without them?
-3. Where it runs: home machine/server vs cloud VPS.
-4. LLM: local small model vs hosted API vs deterministic variants only.
-5. Who maintains endpoint configs and owns the alert channel.
+## 12. Decisions
+Decided 2026-12-09 (owner):
+1. **Audience: internal only for v1.** Gray-area sources (own-browser collector, Google News personal-use RSS) are acceptable at human pace. Before any client/commercial use: legal review, replace gray-area sources with official or licensed ones, re-check Google News feed terms.
+2. **Hosting: owner's own machine or home server** (residential IP, own browser for the collector, secrets stay local). No multi-user access or always-on guarantee in v1.
+3. **LLM: none in v1.** Alternative-tag suggestions use deterministic variants (casing, underscore/spacing, ID/EN pairs, city or year suffixes), each verified by the same checker. Revisit an LLM only after the checker is trusted (needs a Bahasa quality test first).
+
+Parked on purpose (technical, resolved later): the TikTok / Instagram / X collection route (section 6).
+
+Still open:
+4. **Maintenance owner**: who fixes adapters when pages change (expected every few weeks) and who receives alerts. Not answered; without an owner the canary still runs but breakages go unnoticed.
+5. Who validates the labels (campaign owners) and who is the first social media manager to try it.
 
 ## 13. Implementation status (2026-12-08)
 Server core, scoring, YouTube/news/canary adapters, collector ingest and Graph API adapter are in `src/hescheckd` (see README for tested vs untested). The browser collector, session-token adapters and a paid provider are not built.
