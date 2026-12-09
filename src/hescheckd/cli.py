@@ -1,6 +1,6 @@
 from __future__ import annotations
-import argparse, asyncio, sys
-from . import cache
+import argparse, asyncio, json, sys
+from . import cache, health
 from .adapters import ingest
 from .adapters.youtube import YouTubeAdapter
 from .adapters.news_rss import NewsRssAdapter
@@ -9,6 +9,7 @@ from .adapters.session_token import SessionTokenAdapter
 from .adapters.graph_api import InstagramGraphAdapter
 from .adapters.provider import ProviderAdapter
 from .scoring import score
+from .variants import generate
 
 
 async def gather(tag: str):
@@ -29,6 +30,22 @@ def merge(fresh, cached):
     return cached + [e for e in fresh if not (e.source in have and not e.usable)]
 
 
+def evaluate(db, tag: str, live: bool = True):
+    cached = cache.get_all(db, tag)
+    fresh = health.apply_health(db, asyncio.run(gather(tag))) if live else []
+    for e in fresh:
+        if e.usable:
+            cache.put(db, e)
+    return score(tag, merge(fresh, cached) if fresh else cached)
+
+
+def print_verdict(v):
+    print(f"#{v.tag}: {v.label}  (confidence {v.confidence}{', phrase collision' if v.collision else ''})")
+    for r in v.reasons:
+        print("  -", r)
+    print("  sources:", ", ".join(f"{k}={s}" for k, s in sorted(v.sources.items())))
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="hescheckd")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -37,25 +54,46 @@ def main(argv=None):
     c.add_argument("--no-live", action="store_true", help="score cached/ingested evidence only")
     i = sub.add_parser("ingest", help="load browser-collector JSON into the cache")
     i.add_argument("file"); i.add_argument("--db", default="hescheckd.db")
+    sg = sub.add_parser("suggest", help="rule-based alternative tags")
+    sg.add_argument("tag"); sg.add_argument("--brand"); sg.add_argument("--limit", type=int, default=12)
+    sg.add_argument("--verify", type=int, default=0, metavar="N", help="check the top N candidates with live sources")
+    sg.add_argument("--export", metavar="FILE", help="write candidates as a list for the browser collector")
+    sg.add_argument("--db", default="hescheckd.db")
     sub.add_parser("canary", help="check that the pipeline works")
+    h = sub.add_parser("health", help="show source health"); h.add_argument("--db", default="hescheckd.db")
+    r = sub.add_parser("run-scheduled", help="canaries + alerts + watchlist refresh (run from cron)")
+    r.add_argument("--config", default=None)
     a = p.parse_args(argv)
 
     if a.cmd == "canary":
         ok = asyncio.run(canary_ok()); print("canary", "ok" if ok else "FAILED"); return 0 if ok else 1
+    if a.cmd == "run-scheduled":
+        from .scheduler import load_config, run_scheduled
+        s = asyncio.run(run_scheduled(load_config(a.config)))
+        print(json.dumps(s, ensure_ascii=False, indent=1)); return 0
+    if a.cmd == "suggest":
+        cands = generate(a.tag, brand=a.brand, limit=a.limit)
+        if a.export:
+            json.dump([{"tag": c.tag, "rule": c.rule} for c in cands], open(a.export, "w"), indent=1)
+            print(f"wrote {len(cands)} candidates to {a.export}")
+        db = cache.connect(a.db)
+        for n, c in enumerate(cands):
+            line = f"  #{c.tag:<28} {c.rule:<16} {c.note}"
+            if n < a.verify:
+                line += f"\n      -> {evaluate(db, c.tag).label} (server-side sources only; confirm on TikTok/Instagram)"
+            print(line)
+        return 0
     db = cache.connect(a.db)
+    if a.cmd == "health":
+        health.connect(db)
+        for src, st, fails, since, note in db.execute("SELECT * FROM health ORDER BY source"):
+            print(f"{src:<10} {st:<9} fails={fails} {note}")
+        return 0
     if a.cmd == "ingest":
         evs = ingest.load_file(a.file)
         for e in evs: cache.put(db, e)
         print(f"ingested {len(evs)} evidence records"); return 0
-    cached = cache.get_all(db, a.tag)
-    fresh = [] if a.no_live else asyncio.run(gather(a.tag))
-    for e in fresh:
-        if e.usable: cache.put(db, e)
-    evs = merge(fresh, cached) if fresh else cached
-    v = score(a.tag, evs)
-    print(f"#{a.tag}: {v.label}  (confidence {v.confidence}{', phrase collision' if v.collision else ''})")
-    for r in v.reasons: print("  -", r)
-    print("  sources:", ", ".join(f"{k}={s}" for k, s in sorted(v.sources.items())))
+    print_verdict(evaluate(db, a.tag, live=not a.no_live))
     return 0
 
 

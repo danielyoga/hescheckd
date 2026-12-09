@@ -1,0 +1,5 @@
+# crontab -e   (Linux / macOS). Runs on your own machine so it uses your residential IP.
+# Canaries + watchlist refresh every 6 hours; set the alert env vars in the crontab or a wrapper.
+HESCHECKD_TELEGRAM_TOKEN=
+HESCHECKD_TELEGRAM_CHAT=
+0 */6 * * *  cd /path/to/hescheckd && .venv/bin/hescheckd run-scheduled --config hescheckd.toml >> hescheckd-run.log 2>&1

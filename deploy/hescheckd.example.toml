@@ -1,0 +1,10 @@
+# Copy to hescheckd.toml. Secrets go in environment variables, never in this file.
+[run]
+db = "hescheckd.db"
+alert_log = "hescheckd-alerts.log"
+pause_seconds = 4          # pause between watchlist tags (plus up to 2 s random)
+max_tags_per_run = 10      # hard cap on live tag checks per run
+cache_hours = 24
+
+[watchlist]
+tags = ["abcdulugasih", "LanjutTerus", "jadiinmaumu", "LUMAsukangin", "FootLockerDay26"]

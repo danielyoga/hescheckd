@@ -1,0 +1,4 @@
+# systemd alternative: save as ~/.config/systemd/user/hescheckd.service and hescheckd.timer
+# [Unit]  Description=hescheckd scheduled run
+# [Service] Type=oneshot WorkingDirectory=/path/to/hescheckd ExecStart=/path/to/hescheckd/.venv/bin/hescheckd run-scheduled --config hescheckd.toml
+# Timer: [Timer] OnCalendar=*-*-* 00/6:00:00 Persistent=true   [Install] WantedBy=timers.target

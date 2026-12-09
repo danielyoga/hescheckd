@@ -2,7 +2,7 @@
 name = "hescheckd"
 version = "0.1.0"
 description = "Hashtag saturation / claimability checker for Indonesian campaigns"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = ["httpx>=0.27"]
 
 [project.optional-dependencies]
