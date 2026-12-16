@@ -111,7 +111,7 @@ UI / API  ->  job queue  ->  collectors
 - Collector reads public pages in the owner's own logged-in profile at human pace; this is a ToS gray area for TikTok, Instagram and X. Acceptable for internal S1 only. **S2 and S3 need legal review** (Indonesian UU PDP and UU ITE Pasal 30 notes in PRD.md) and a move to official APIs or licensed data.
 - Google News RSS terms are personal, non-commercial: not usable in S2/S3 as is.
 - The Konten adapter uses the owner's own account token. Do not offer it to other users; their access is theirs to grant. Check Konten's terms before scheduling it.
-- Platform change risk: pages change every few weeks. Mitigation: canary, tests with mock pages, and a named maintainer (open, see section 11).
+- Platform change risk: pages change every few weeks. Mitigation: canary, tests with mock pages, and a named maintainer (the project owner, decided 2026-12-16; see section 11).
 - Account risk: a flagged collector profile can be restricted. Mitigation: dedicated profile, daily caps, stop on any block, never retry around a block.
 - Reputational: a wrong "Claimable" on a live campaign. Mitigation: confidence labels, evidence shown, "at least N" wording, human-readable caveats.
 
@@ -128,7 +128,7 @@ UI / API  ->  job queue  ->  collectors
 
 ## 11. Open decisions
 
-1. **Maintenance owner** (still open from PRD.md): who fixes adapters and receives alerts. Without one, S1 will silently rot.
+1. **Maintenance owner: decided 2026-12-16 — the project owner** fixes adapters and receives canary/Telegram alerts. Revisit if a second maintainer joins or before S2.
 2. **Confirm staging** (section 0): is S1 internal-team the right first target, and is S2 even wanted?
 3. **First user:** which social media manager tries it, and on which live campaign?
 4. **Label authority:** who confirms the owner of a tag when campaign owners cannot be asked.
