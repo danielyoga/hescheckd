@@ -10,9 +10,9 @@ DAILY_CAP = int(os.environ.get("HESCHECKD_DAILY_CAP", "500"))
 WATCH_POLL_SECONDS = float(os.environ.get("HESCHECKD_WATCH_POLL", "60"))
 
 
-def check_one(db, item: dict, refresh: bool, evaluate=None) -> dict:
+def check_one(db, item: dict, refresh: bool, evaluate=None, trigger: str = "api") -> dict:
     """One tag -> result dict. Uses cached evidence (<24h) unless refresh is set."""
-    evaluate = evaluate or cli.evaluate_full
+    evaluate = evaluate or (lambda d, t, lv, ow: cli.evaluate_full(d, t, lv, ow, trigger=trigger))
     tag, owner = item["tag"], item.get("expected_owner")
     age = cache.newest_age(db, tag)
     use_cache = (not refresh) and age is not None and age <= cache.TTL

@@ -1,6 +1,7 @@
 from __future__ import annotations
 import argparse, asyncio, json, sys
-from . import cache, health
+import time
+from . import audit, cache, health
 from .adapters import ingest
 from .adapters.youtube import YouTubeAdapter
 from .adapters.news_rss import NewsRssAdapter
@@ -12,11 +13,19 @@ from .scoring import score
 from .variants import generate
 
 
-async def gather(tag: str):
+async def gather(tag: str, timings: dict | None = None):
     adapters = [YouTubeAdapter(), NewsRssAdapter(), MastodonCanary(),
                 InstagramGraphAdapter(), SessionTokenAdapter("tiktok"),
                 SessionTokenAdapter("x"), ProviderAdapter("tiktok")]
-    res = await asyncio.gather(*(a.fetch(tag) for a in adapters), return_exceptions=True)
+    async def timed(a):
+        t0 = time.perf_counter()
+        try:
+            return await a.fetch(tag)
+        finally:
+            if timings is not None:
+                timings[f"{a.source}:{a.origin}"] = round((time.perf_counter() - t0) * 1000)
+
+    res = await asyncio.gather(*(timed(a) for a in adapters), return_exceptions=True)
     out = []
     for a, r in zip(adapters, res):
         out.append(r if not isinstance(r, Exception) else a.unavailable(tag, f"crashed: {r!r}", "error"))
@@ -30,10 +39,15 @@ def merge(fresh, cached):
     return cached + [e for e in fresh if not (e.source in have and not e.usable)]
 
 
-def evaluate_full(db, tag: str, live: bool = True, expected_owner: str | None = None):
-    """Return (verdict, evidence list used for it)."""
+def evaluate_full(db, tag: str, live: bool = True, expected_owner: str | None = None, trigger: str = "check"):
+    """Return (verdict, evidence list used for it). Every live collection is audited."""
     cached = cache.get_all(db, tag)
-    fresh = health.apply_health(db, asyncio.run(gather(tag))) if live else []
+    fresh = []
+    if live:
+        timings: dict = {}
+        raw = asyncio.run(gather(tag, timings))
+        audit.record(db, tag, raw, trigger, timings)          # log what the source said, before health rewrites it
+        fresh = health.apply_health(db, raw)
     for e in fresh:
         if e.usable:
             cache.put(db, e)
@@ -74,6 +88,10 @@ def main(argv=None):
     co.add_argument("--profile", required=True, help="dedicated Chrome profile dir (not your personal profile)")
     co.add_argument("--chromium", default=None); co.add_argument("--headless", action="store_true")
     co.add_argument("--db", default="hescheckd.db"); co.add_argument("--out", help="also write the JSON here")
+    au = sub.add_parser("audit", help="show the collection audit log")
+    au.add_argument("--db", default="hescheckd.db"); au.add_argument("--tag"); au.add_argument("--source")
+    au.add_argument("--limit", type=int, default=30); au.add_argument("--summary", action="store_true")
+    au.add_argument("--purge", action="store_true", help=f"delete rows older than {audit.RETENTION_DAYS} days")
     sub.add_parser("canary", help="check that the pipeline works")
     h = sub.add_parser("health", help="show source health"); h.add_argument("--db", default="hescheckd.db")
     r = sub.add_parser("run-scheduled", help="canaries + alerts + watchlist refresh (run from cron)")
@@ -99,6 +117,7 @@ def main(argv=None):
         evs = collect(tags, a.profile, a.chromium, a.headless)
         db = cache.connect(a.db)
         for e in evs:
+            audit.record(db, e.tag, [e], "collector")
             cache.put(db, e)
             print(f"#{e.tag}: tiktok={e.status} tagged={e.tagged_items}/{e.items_viewed} {e.notes}")
         if a.out:
@@ -117,6 +136,18 @@ def main(argv=None):
             print(line)
         return 0
     db = cache.connect(a.db)
+    if a.cmd == "audit":
+        if a.purge:
+            print(f"purged {audit.purge(db)} rows"); return 0
+        if a.summary:
+            for r in audit.summary(db):
+                print(f"{r['source']:<10} {r['origin']:<10} attempts={r['attempts']} usable={r['usable']} "
+                      f"blocks={r['blocks']} success={r['success_rate']:.0%}")
+            return 0
+        for r in audit.query(db, a.tag, a.source, a.limit):
+            print(f"{time.strftime('%m-%d %H:%M:%S', time.localtime(r['ts']))} {r['trigger']:<9} #{r['tag']:<22} "
+                  f"{r['source']}:{r['origin']:<9} {r['status']:<13} {r['duration_ms'] if r['duration_ms'] is not None else '-'}ms {r['note']}")
+        return 0
     if a.cmd == "health":
         health.connect(db)
         for src, st, fails, since, note in db.execute("SELECT * FROM health ORDER BY source"):
@@ -124,7 +155,9 @@ def main(argv=None):
         return 0
     if a.cmd == "ingest":
         evs = ingest.load_file(a.file)
-        for e in evs: cache.put(db, e)
+        for e in evs:
+            audit.record(db, e.tag, [e], "ingest")
+            cache.put(db, e)
         print(f"ingested {len(evs)} evidence records"); return 0
     print_verdict(evaluate(db, a.tag, live=not a.no_live, expected_owner=a.expected_owner))
     return 0

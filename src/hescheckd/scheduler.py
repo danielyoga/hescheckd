@@ -2,7 +2,7 @@
 Started by cron / launchd / Task Scheduler; it runs once and exits (see deploy/)."""
 from __future__ import annotations
 import asyncio, random, tomllib
-from . import cache, health
+from . import audit, cache, health
 from .scoring import score
 
 
@@ -36,7 +36,9 @@ async def run_scheduled(cfg: dict, gather=None, sleep=asyncio.sleep, adapters=No
         if fresh or done >= run["max_tags_per_run"]:
             summary["skipped"].append(tag)
             continue
-        evs = health.apply_health(db, await gather(tag))
+        raw = await gather(tag)
+        audit.record(db, tag, raw, "scheduler")
+        evs = health.apply_health(db, raw)
         for e in evs:
             if e.usable:
                 cache.put(db, e)

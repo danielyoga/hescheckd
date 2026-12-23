@@ -102,7 +102,7 @@ def run_due(db, evaluate=None, alert=None, max_n: int = 1, now: float | None = N
     out = []
     for key, tag, owner, interval_h in due:
         try:
-            res = worker.check_one(db, {"tag": tag, "expected_owner": owner}, True, evaluate)
+            res = worker.check_one(db, {"tag": tag, "expected_owner": owner}, True, evaluate, "watchlist")
         except Exception as e:
             res = {"label": None, "error": f"{type(e).__name__}: {e}"}
         if not res.get("label"):                       # cap reached or adapter crash: retry later, no state change

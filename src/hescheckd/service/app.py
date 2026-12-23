@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
-from .. import cache, health
+from .. import audit, cache, health
 from ..variants import generate
 from . import jobs, watchlist, worker
 
@@ -118,6 +118,11 @@ def create_app(db_path: str | None = None, start_worker: bool | None = None) -> 
     def watch_remove(tag: str):
         if not watchlist.remove(db(), tag):
             raise HTTPException(404, "not on the watchlist")
+
+    @app.get("/v1/audit", dependencies=[Depends(auth)])
+    def audit_log(tag: str | None = None, source: str | None = None, limit: int = Query(100, ge=1, le=1000)):
+        d = cache.connect(db_path)
+        return {"entries": audit.query(d, tag, source, limit), "summary_24h": audit.summary(d)}
 
     @app.get("/v1/health", dependencies=[Depends(auth)])
     def source_health():
