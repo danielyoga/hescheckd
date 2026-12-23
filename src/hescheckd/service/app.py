@@ -10,7 +10,7 @@ from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 from .. import cache, health
 from ..variants import generate
-from . import jobs, worker
+from . import jobs, watchlist, worker
 
 
 class Item(BaseModel):
@@ -21,6 +21,12 @@ class Item(BaseModel):
 class CheckRequest(BaseModel):
     items: list[Item] = Field(min_length=1)
     refresh: bool = False
+
+
+class WatchRequest(BaseModel):
+    tag: str
+    expected_owner: str | None = None
+    interval_hours: int = 24
 
 
 class SuggestRequest(BaseModel):
@@ -92,6 +98,26 @@ def create_app(db_path: str | None = None, start_worker: bool | None = None) -> 
         return {"tag": tag, "candidates": [{"tag": c.tag, "rule": c.rule, "note": c.note}
                                             for c in generate(tag, brand=req.brand, limit=req.limit)],
                 "note": "unverified; submit them to POST /v1/checks to verify"}
+
+    @app.post("/v1/watchlist", status_code=201, dependencies=[Depends(auth)])
+    def watch_add(req: WatchRequest):
+        try:
+            return watchlist.add(db(), req.tag, req.expected_owner, req.interval_hours)
+        except jobs.BadRequest as e:
+            raise HTTPException(422, str(e))
+
+    @app.get("/v1/watchlist", dependencies=[Depends(auth)])
+    def watch_list():
+        return {"entries": watchlist.list_all(db())}
+
+    @app.get("/v1/watchlist/events", dependencies=[Depends(auth)])
+    def watch_events(limit: int = Query(50, ge=1, le=200)):
+        return {"events": watchlist.events(db(), limit)}
+
+    @app.delete("/v1/watchlist/{tag}", status_code=204, dependencies=[Depends(auth)])
+    def watch_remove(tag: str):
+        if not watchlist.remove(db(), tag):
+            raise HTTPException(404, "not on the watchlist")
 
     @app.get("/v1/health", dependencies=[Depends(auth)])
     def source_health():

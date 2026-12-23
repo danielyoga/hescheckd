@@ -7,6 +7,7 @@ from . import jobs
 
 PACE_SECONDS = float(os.environ.get("HESCHECKD_PACE", "2"))
 DAILY_CAP = int(os.environ.get("HESCHECKD_DAILY_CAP", "500"))
+WATCH_POLL_SECONDS = float(os.environ.get("HESCHECKD_WATCH_POLL", "60"))
 
 
 def check_one(db, item: dict, refresh: bool, evaluate=None) -> dict:
@@ -51,9 +52,18 @@ def start_background(db_path: str, stop: threading.Event) -> threading.Thread:
     def loop():
         db = jobs.connect(db_path)
         cache.connect(db_path)
+        from . import watchlist
+        last_watch = 0.0
         while not stop.is_set():
-            if not run_once(db):
-                stop.wait(1.0)
+            if run_once(db):
+                continue
+            if time.time() - last_watch >= WATCH_POLL_SECONDS:     # one due tag per pass, paced
+                last_watch = time.time()
+                try:
+                    watchlist.run_due(db, max_n=1)
+                except Exception as e:           # never let the watcher kill the worker
+                    print(f"watchlist error: {type(e).__name__}: {e}")
+            stop.wait(1.0)
     t = threading.Thread(target=loop, name="hescheckd-worker", daemon=True)
     t.start()
     return t
