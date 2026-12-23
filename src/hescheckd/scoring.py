@@ -4,24 +4,46 @@ Thresholds are calibrated on only 5 labeled tags (docs/calibration.md) and are
 therefore guesses; tests/test_scoring.py pins current behaviour, not truth.
 """
 from __future__ import annotations
+import re
 from .models import Evidence, Verdict, WEIGHTED, SOCIAL
 
 SATURATED_THIRD_PARTY = 15     # distinct non-owner accounts using the tag
 EVENT_MIN_TAGGED = 10          # tagged items before "event ended" makes sense
 
 
-def _owner(evs: list[Evidence]) -> tuple[bool, list[str]]:
-    why = []
+def _norm(s: str) -> str:
+    return re.sub(r"[\W_]", "", s.lower())
+
+
+def linked(handle: str, tag: str, expected_owner: str | None = None) -> bool:
+    """A concentrated channel only counts as the owner if its name shares a word with the
+    tag or the expected owner. Without this, a small unrelated channel that happens to
+    dominate 3-19 YouTube items was called "Owned" (2026-12-10 run: 4 of 6 wrong)."""
+    targets = [_norm(tag)] + ([_norm(expected_owner)] if expected_owner else [])
+    for w in re.findall(r"[a-z0-9]{3,}", handle.lower()):
+        if any(w in t or (len(t) >= 3 and t in w) for t in targets if t):
+            return True
+    return False
+
+
+def _owner(evs: list[Evidence], tag: str, expected_owner: str | None,
+           social: bool) -> tuple[bool, list[str], list[str]]:
+    why, doubts = [], []
     for e in evs:
         for a in e.top_accounts:
-            if a.looks_like_brand:
-                why.append(f"{e.source}: brand-like top account {a.handle}")
+            if not a.looks_like_brand:
+                continue
+            if e.source == "youtube" and not social and not linked(a.handle, tag, expected_owner):
+                doubts.append(f"youtube: {a.handle} dominates but is not linked to the tag"
+                              + (" or expected owner" if expected_owner else "") + "; not called owner")
+                continue
+            why.append(f"{e.source}: brand-like top account {a.handle}")
         for s in e.owner_signals:
             why.append(f"{e.source}: {s}")
-    return bool(why), why[:4]
+    return bool(why), why[:4], doubts[:2]
 
 
-def score(tag: str, evidence: list[Evidence]) -> Verdict:
+def score(tag: str, evidence: list[Evidence], expected_owner: str | None = None) -> Verdict:
     sources = {f"{e.source}:{e.origin}": e.status for e in evidence}
     weighted = [e for e in evidence if e.source in WEIGHTED]
     usable = [e for e in weighted if e.usable]
@@ -34,8 +56,8 @@ def score(tag: str, evidence: list[Evidence]) -> Verdict:
         reasons.append("no evidence from: " + ", ".join(sorted(set(blind))))
 
     tagged_total = sum(e.tagged_items for e in usable if e.source != "news")
-    owner, owner_why = _owner(usable)
-    reasons += owner_why
+    owner, owner_why, doubts = _owner(usable, tag, expected_owner, bool(social_ok))
+    reasons += owner_why + doubts
     third = sum((e.other_accounts or 0) for e in usable if e.source != "news")
 
     # recency: only conclude "nothing recent" if EVERY source with tagged items reports it

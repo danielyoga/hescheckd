@@ -13,6 +13,7 @@ from email.utils import parsedate_to_datetime
 import httpx
 from ..models import Evidence
 from .base import Adapter, normalize_tag
+from ..retry import get_with_retry
 
 UA = {"User-Agent": "Mozilla/5.0"}
 
@@ -62,8 +63,7 @@ class NewsRssAdapter(Adapter):
         q = urllib.parse.quote_plus(f'"{phrase}"')
         url = f"https://news.google.com/rss/search?q={q}&hl=id&gl=ID&ceid=ID:id"
         try:
-            async with httpx.AsyncClient(timeout=20, follow_redirects=True, headers=UA) as c:
-                r = await c.get(url)
+            r = await get_with_retry(url, headers=UA, timeout=20)
         except Exception as e:
             return self.unavailable(tag, f"request failed: {type(e).__name__}", "error")
         if r.status_code != 200:

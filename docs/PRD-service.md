@@ -134,3 +134,13 @@ UI / API  ->  job queue  ->  collectors
 4. **Label authority:** who confirms the owner of a tag when campaign owners cannot be asked.
 5. **Konten integration:** keep it as a personal import helper only, or approach Konten for an official data feed.
 6. **Business model**, only if S3 is ever pursued: per-check, subscription or agency licence. Not needed for S1.
+
+## 12. Implementation status (2026-12-23, drafted in the cloud, not yet run on the owner's machine)
+
+Built and covered by tests (55 pass):
+- **F8 owner rule:** a YouTube-concentrated channel is only called owner when its name shares a word with the tag or the `expected_owner`, or a social platform is also present. Live re-check: `milkow` and `Mobee` no longer come back Owned; `didimax` still does (channel name matches). (`scoring.py`, `tests/test_owner_linkage.py`)
+- **F9 `expected_owner`:** accepted by `hescheckd check --expected-owner`, and per item by the API.
+- **Retry/backoff** for YouTube and news (429/5xx/network only; a 403 is never retried). (`retry.py`)
+- **F1–F3, F6, F10 service:** `hescheckd serve` runs a FastAPI app + background worker. `POST /v1/checks` (1–20 tags, async), `GET /v1/checks/{id}` (JSON or `?format=csv`), `POST /v1/suggestions`, `GET /v1/health`. Auth by `X-API-Key` (`HESCHECKD_API_KEY`); the app refuses to start without one. Cache (24 h) with `refresh`, results state evidence age, per-tag failures do not sink a batch, and a daily cap on live checks (`HESCHECKD_DAILY_CAP`, default 500) plus pacing (`HESCHECKD_PACE`, default 2 s).
+
+Not built yet: watchlist (F7) wired to the API, audit log (F11), web UI, TikTok live run (M1), 50-tag label set (M2), Postgres/queue split (S2). Install with `pip install -e '.[service]'`.

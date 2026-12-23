@@ -30,13 +30,19 @@ def merge(fresh, cached):
     return cached + [e for e in fresh if not (e.source in have and not e.usable)]
 
 
-def evaluate(db, tag: str, live: bool = True):
+def evaluate_full(db, tag: str, live: bool = True, expected_owner: str | None = None):
+    """Return (verdict, evidence list used for it)."""
     cached = cache.get_all(db, tag)
     fresh = health.apply_health(db, asyncio.run(gather(tag))) if live else []
     for e in fresh:
         if e.usable:
             cache.put(db, e)
-    return score(tag, merge(fresh, cached) if fresh else cached)
+    evs = merge(fresh, cached) if fresh else cached
+    return score(tag, evs, expected_owner), evs
+
+
+def evaluate(db, tag: str, live: bool = True, expected_owner: str | None = None):
+    return evaluate_full(db, tag, live, expected_owner)[0]
 
 
 def print_verdict(v):
@@ -52,6 +58,10 @@ def main(argv=None):
     c = sub.add_parser("check", help="check one tag")
     c.add_argument("tag"); c.add_argument("--db", default="hescheckd.db")
     c.add_argument("--no-live", action="store_true", help="score cached/ingested evidence only")
+    c.add_argument("--expected-owner", help="brand/event expected to own the tag (improves owner detection)")
+    sv = sub.add_parser("serve", help="run the HTTP API + worker (needs: pip install -e .[service])")
+    sv.add_argument("--host", default="127.0.0.1"); sv.add_argument("--port", type=int, default=8080)
+    sv.add_argument("--db", default="hescheckd.db")
     i = sub.add_parser("ingest", help="load browser-collector JSON into the cache")
     i.add_argument("file"); i.add_argument("--db", default="hescheckd.db")
     sg = sub.add_parser("suggest", help="rule-based alternative tags")
@@ -72,6 +82,11 @@ def main(argv=None):
 
     if a.cmd == "canary":
         ok = asyncio.run(canary_ok()); print("canary", "ok" if ok else "FAILED"); return 0 if ok else 1
+    if a.cmd == "serve":
+        import os, uvicorn
+        os.environ["HESCHECKD_DB"] = a.db
+        uvicorn.run("hescheckd.service.app:create_app", factory=True, host=a.host, port=a.port)
+        return 0
     if a.cmd == "run-scheduled":
         from .scheduler import load_config, run_scheduled
         s = asyncio.run(run_scheduled(load_config(a.config)))
@@ -111,7 +126,7 @@ def main(argv=None):
         evs = ingest.load_file(a.file)
         for e in evs: cache.put(db, e)
         print(f"ingested {len(evs)} evidence records"); return 0
-    print_verdict(evaluate(db, a.tag, live=not a.no_live))
+    print_verdict(evaluate(db, a.tag, live=not a.no_live, expected_owner=a.expected_owner))
     return 0
 
 

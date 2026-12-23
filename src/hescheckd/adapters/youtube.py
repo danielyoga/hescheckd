@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 import httpx
 from ..models import Evidence, Account
 from .base import Adapter, normalize_tag, tag_in_text
+from ..retry import get_with_retry
 
 UA = {"User-Agent": "Mozilla/5.0", "Accept-Language": "en-US,en;q=0.9"}
 OWNER_SHARE = 0.6   # top channel share of tagged items that suggests an owner
@@ -96,8 +97,7 @@ class YouTubeAdapter(Adapter):
     async def fetch(self, tag: str) -> Evidence:
         url = f"https://www.youtube.com/hashtag/{normalize_tag(tag)}?hl=en&gl=ID"
         try:
-            async with httpx.AsyncClient(timeout=25, follow_redirects=True, headers=UA) as c:
-                r = await c.get(url)
+            r = await get_with_retry(url, headers=UA, timeout=25)
         except Exception as e:
             return self.unavailable(tag, f"request failed: {type(e).__name__}", "error")
         if r.status_code == 429:
